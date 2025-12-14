@@ -1,0 +1,10 @@
+CLEANED DATA SUMMARY
+Generated: 2025-12-08 00:05:51.289293
+================================================================================
+
+Rows: 28,268
+Columns: 12
+Missing Values: 2972
+Duplicates: 0
+
+Columns: country, year, sex, age, suicides_no, population, HDI for year,  gdp_for_year ($) , gdp_per_capita ($), suicide_rate, gdp_category, hdi_category
