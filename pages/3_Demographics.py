@@ -22,7 +22,8 @@ from utils.enterprise_ui import (
     create_footer,
     create_sidebar_logo,
     create_section_divider,
-    get_plotly_theme
+    get_plotly_theme,
+    render_scrollable_chart
 )
 
 
@@ -99,7 +100,7 @@ with col1:
         template='plotly_white',
         font=dict(color='black')  # FORCE BLACK TEXT
     )
-    st.plotly_chart(fig_age_bar, use_container_width=False)
+    render_scrollable_chart(fig_age_bar, height=450, chart_width=2000)
 
 with col2:
     # Pie chart
@@ -116,7 +117,7 @@ with col2:
         font=dict(color='black'),
         legend=dict(font=dict(color='black'))
     )
-    st.plotly_chart(fig_age_pie, use_container_width=False)
+    render_scrollable_chart(fig_age_pie, height=450, chart_width=1800)
 
 # Insights
 st.info(f"💡 **Insight**: The **{age_data.iloc[0]['age']}** age group has the highest average rate at "
@@ -179,7 +180,7 @@ fig_gender.update_layout(
     showlegend=True
 )
 
-st.plotly_chart(fig_gender, use_container_width=False)
+render_scrollable_chart(fig_gender, height=450, chart_width=2000)
 
 st.markdown("---")
 
@@ -216,7 +217,7 @@ fig_heatmap.update_layout(
     template='plotly_white'
 )
 
-st.plotly_chart(fig_heatmap, use_container_width=True)
+render_scrollable_chart(fig_heatmap, height=500, chart_width=2000)
 
 # Grouped bar chart
 age_gender_long = df_filtered.groupby(['age', 'sex'])['suicide_rate'].mean().reset_index()
@@ -240,7 +241,7 @@ fig_grouped.update_layout(
     font=dict(color='black'),
     legend=dict(font=dict(color="black"))
 )
-st.plotly_chart(fig_grouped, use_container_width=False)
+render_scrollable_chart(fig_grouped, height=500, chart_width=2200)
 
 st.markdown("---")
 
@@ -250,58 +251,38 @@ st.markdown("---")
 
 st.markdown("## 📦 Distribution Analysis")
 
-tab_dist1, tab_dist2 = st.tabs(["Box Plots", "Violin Plots"])
+# Box plots
+fig_box = go.Figure()
 
-with tab_dist1:
-    # Box plots
-    fig_box = go.Figure()
-    
-    for gender in ['male', 'female']:
-        data = df_filtered[df_filtered['sex'] == gender]['suicide_rate']
-        fig_box.add_trace(go.Box(
-            y=data,
-            name=gender.title(),
-            marker_color=GENDER_COLORS[gender],
-            boxmean='sd'
-        ))
-    
-    fig_box.update_layout(
-        title="Distribution of Suicide Rates by Gender",
-        yaxis_title="Suicide Rate (per 100K)",
-        height=500,
-        width=800,
-        template='plotly_white',
-        showlegend=True,
-        legend=dict(font=dict(color="black"))
-    )
-    
-    st.plotly_chart(fig_box, use_container_width=False)
-    
-    st.info("""
-    📘 **Box Plot Interpretation**:
-    - **Box**: Middle 50% of data (IQR)
-    - **Line in box**: Median
-    - **Whiskers**: Range of most data
-    - **Dots**: Outliers
-    - **X**: Mean
-    """)
+for gender in ['male', 'female']:
+    data = df_filtered[df_filtered['sex'] == gender]['suicide_rate']
+    fig_box.add_trace(go.Box(
+        y=data,
+        name=gender.title(),
+        marker_color=GENDER_COLORS[gender],
+        boxmean='sd'
+    ))
 
-with tab_dist2:
-    # Violin plots
-    fig_violin = px.violin(
-        df_filtered,
-        y='suicide_rate',
-        x='sex',
-        color='sex',
-        box=True,
-        points='outliers',
-        title="Violin Plot - Suicide Rate Distribution by Gender",
-        labels={'suicide_rate': 'Rate per 100K'},
-        color_discrete_map=GENDER_COLORS
-    )
-    
-    fig_violin.update_layout(height=500, template='plotly_white')
-    st.plotly_chart(fig_violin, use_container_width=True)
+fig_box.update_layout(
+    title="Distribution of Suicide Rates by Gender",
+    yaxis_title="Suicide Rate (per 100K)",
+    height=500,
+    width=800,
+    template='plotly_white',
+    showlegend=True,
+    legend=dict(font=dict(color="black"))
+)
+
+render_scrollable_chart(fig_box, height=500, chart_width=2000)
+
+st.info("""
+📘 **Box Plot Interpretation**:
+- **Box**: Middle 50% of data (IQR)
+- **Line in box**: Median
+- **Whiskers**: Range of most data
+- **Dots**: Outliers
+- **X**: Mean
+""")
 
 st.markdown("---")
 
@@ -330,7 +311,7 @@ fig_age_time.update_layout(
     template='plotly_white'
 )
 
-st.plotly_chart(fig_age_time, use_container_width=True)
+render_scrollable_chart(fig_age_time, height=500, chart_width=2400)
 
 # Gender gap over time
 gender_yearly = df_filtered.groupby(['year', 'sex'])['suicide_rate'].mean().reset_index()
@@ -357,15 +338,73 @@ fig_gap.update_layout(
     template='plotly_white'
 )
 
-st.plotly_chart(fig_gap, use_container_width=True)
+render_scrollable_chart(fig_gap, height=400, chart_width=2000)
 
 st.markdown("---")
 
 # Summary statistics
 st.markdown("## 📊 Statistical Summary")
 
-summary_stats = df_filtered.groupby('sex')['suicide_rate'].describe().round(2)
-st.dataframe(summary_stats, use_container_width=True)
+summary_stats = df_filtered.groupby('sex')['suicide_rate'].describe().round(2).reset_index()
+
+# Style the table
+st.markdown("""
+<style>
+.demo-stats-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+    margin: 20px 0;
+}
+
+.demo-stats-table thead {
+    background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%) !important;
+}
+
+.demo-stats-table thead th {
+    background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%) !important;
+    color: white !important;
+    padding: 14px 16px !important;
+    height: 52px !important;
+    text-align: center !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    border: none !important;
+    vertical-align: middle !important;
+}
+
+.demo-stats-table tbody td {
+    padding: 14px 16px !important;
+    height: 52px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    font-size: 14px !important;
+    color: #334155 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+.demo-stats-table tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+}
+
+.demo-stats-table tbody tr:hover {
+    background-color: #e0e7ff !important;
+    transition: background-color 0.2s ease;
+}
+
+.demo-stats-table tbody td:first-child {
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    text-align: left !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown(summary_stats.to_html(classes='demo-stats-table', index=False), unsafe_allow_html=True)
 
 # Footer
 create_footer()

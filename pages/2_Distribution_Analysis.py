@@ -19,7 +19,8 @@ from utils.enterprise_ui import (
     create_footer,
     create_sidebar_logo,
     create_section_divider,
-    get_plotly_theme
+    get_plotly_theme,
+    render_scrollable_chart
 )
 
 
@@ -85,7 +86,7 @@ with col_select1:
 # Create box plot
 try:
     fig_box = create_distribution_boxplot(df, category=category, show_outliers=show_outliers)
-    st.plotly_chart(fig_box, use_container_width=True)
+    render_scrollable_chart(fig_box, height=500, chart_width=2000)
 except Exception as e:
     st.error(f"Error creating box plot: {e}")
 
@@ -94,43 +95,194 @@ st.markdown("---")
 # Statistical Summary
 st.markdown("## 📊 Statistical Summary")
 
-summary_stats = df.groupby(category)['suicide_rate'].describe().round(2)
-st.dataframe(summary_stats, use_container_width=True)
+summary_stats = df.groupby(category)['suicide_rate'].describe().round(2).reset_index()
+
+# Style the Statistical Summary table with professional colors
+st.markdown("""
+<style>
+.stats-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+    margin: 20px 0;
+}
+
+.stats-table thead {
+    background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%) !important;
+}
+
+.stats-table thead th {
+    background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%) !important;
+    color: white !important;
+    padding: 14px 16px !important;
+    height: 52px !important;
+    max-height: 52px !important;
+    min-height: 52px !important;
+    text-align: center !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    border: none !important;
+    vertical-align: middle !important;
+    line-height: 1.2 !important;
+}
+
+.stats-table tbody td {
+    padding: 14px 16px !important;
+    height: 52px !important;
+    max-height: 52px !important;
+    min-height: 52px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    font-size: 14px !important;
+    color: #334155 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+}
+
+.stats-table tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+}
+
+.stats-table tbody tr:hover {
+    background-color: #ede9fe !important;
+    transition: background-color 0.2s ease;
+}
+
+.stats-table tbody td:first-child {
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    text-align: left !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown(summary_stats.to_html(classes='stats-table', index=False), unsafe_allow_html=True)
 
 st.markdown("---")
 
 # Outlier Analysis
 st.markdown("## 🔍 Outlier Analysis")
 
-if 'is_outlier' in df.columns:
-    total_records = len(df)
-    outliers = df[df['is_outlier'] == True]
-    outlier_count = len(outliers)
-    outlier_pct = (outlier_count / total_records) * 100
+if 'is_outlier' not in df.columns:
+    # Calculate outliers using IQR method for suicide_rate
+    Q1 = df['suicide_rate'].quantile(0.25)
+    Q3 = df['suicide_rate'].quantile(0.75)
+    IQR = Q3 - Q1
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+    df['is_outlier'] = (df['suicide_rate'] < lower_bound) | (df['suicide_rate'] > upper_bound)
+
+total_records = len(df)
+outliers = df[df['is_outlier'] == True]
+outlier_count = len(outliers)
+outlier_pct = (outlier_count / total_records) * 100
+
+col_out1, col_out2, col_out3 = st.columns(3)
+
+with col_out1:
+    st.metric("Total Outliers", f"{outlier_count:,}")
+
+with col_out2:
+    st.metric("Percentage", f"{outlier_pct:.2f}%")
+
+with col_out3:
+    st.metric("Total Records", f"{total_records:,}")
+
+st.markdown("### Outlier Records")
+st.info("Outliers are identified using the IQR (Interquartile Range) method with 1.5×IQR threshold")
+
+if outlier_count > 0:
+    # Outlier Visualization
+    st.markdown("### 📊 Outlier Visualization")
+    fig_outlier = px.scatter(
+        data_frame=df,
+        x='year',
+        y='suicide_rate',
+        color='is_outlier',
+        hover_data=['country', 'age', 'sex'],
+        title='Outlier Distribution Over Time',
+        labels={'suicide_rate': 'Suicide Rate', 'is_outlier': 'Is Outlier'},
+        color_discrete_map={True: '#EF4444', False: '#CBD5E1'},
+        opacity=0.6
+    )
+    fig_outlier.update_layout(height=400, template='plotly_white')
+    render_scrollable_chart(fig_outlier, height=500, chart_width=2200)
+
+    st.markdown("### Outlier Records Table")
+    outliers_display = outliers.sort_values('suicide_rate', ascending=False)[
+        ['country', 'year', 'age', 'sex', 'suicide_rate', 'suicides_no', 'population']
+    ].head(20)
     
-    col_out1, col_out2, col_out3 = st.columns(3)
+    # Style the Outlier Records table with professional colors
+    st.markdown("""
+    <style>
+    .outlier-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+        margin: 20px 0;
+    }
     
-    with col_out1:
-        st.metric("Total Outliers", f"{outlier_count:,}")
+    .outlier-table thead {
+        background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%) !important;
+    }
     
-    with col_out2:
-        st.metric("Percentage", f"{outlier_pct:.2f}%")
+    .outlier-table thead th {
+        background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%) !important;
+        color: white !important;
+        padding: 14px 16px !important;
+        height: 52px !important;
+        max-height: 52px !important;
+        min-height: 52px !important;
+        text-align: center !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border: none !important;
+        vertical-align: middle !important;
+        line-height: 1.2 !important;
+    }
     
-    with col_out3:
-        st.metric("Total Records", f"{total_records:,}")
+    .outlier-table tbody td {
+        padding: 14px 16px !important;
+        height: 52px !important;
+        max-height: 52px !important;
+        min-height: 52px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        font-size: 14px !important;
+        color: #334155 !important;
+        vertical-align: middle !important;
+        text-align: center !important;
+        line-height: 1.2 !important;
+    }
     
-    st.markdown("### Outlier Records")
-    st.info("Outliers are identified using the IQR (Interquartile Range) method with 3×IQR threshold")
+    .outlier-table tbody tr:nth-child(even) {
+        background-color: #fff7ed !important;
+    }
     
-    if outlier_count > 0:
-        outliers_display = outliers.sort_values('suicide_rate', ascending=False)[
-            ['country', 'year', 'age', 'sex', 'suicide_rate', 'suicides_no', 'population']
-        ].head(20)
-        st.dataframe(outliers_display, use_container_width=True)
-    else:
-        st.success("No outliers detected in the current dataset!")
+    .outlier-table tbody tr:hover {
+        background-color: #fed7aa !important;
+        transition: background-color 0.2s ease;
+    }
+    
+    .outlier-table tbody td:first-child {
+        font-weight: 600 !important;
+        color: #0f172a !important;
+        text-align: left !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown(outliers_display.to_html(classes='outlier-table', index=False), unsafe_allow_html=True)
 else:
-    st.warning("Outlier information not available. Please run the data cleaning pipeline.")
+    st.success("No outliers detected in the current dataset!")
 
 st.markdown("---")
 
@@ -150,7 +302,7 @@ with col_comp1:
         color_discrete_sequence=['#0173B2']
     )
     fig_hist.update_layout(template='plotly_white', showlegend=False)
-    st.plotly_chart(fig_hist, use_container_width=True)
+    render_scrollable_chart(fig_hist, height=400, chart_width=2000)
 
 with col_comp2:
     st.markdown("### Violin Plot by Gender")
@@ -166,7 +318,7 @@ with col_comp2:
         color_discrete_map={'male': '#0173B2', 'female': '#DE8F05'}
     )
     fig_violin.update_layout(template='plotly_white')
-    st.plotly_chart(fig_violin, use_container_width=True)
+    render_scrollable_chart(fig_violin, height=500, chart_width=2000)
 
 st.markdown("---")
 

@@ -57,7 +57,7 @@ DV_Project/
 │   ├── raw/                              # Original dataset (place suicide_dataset.csv here)
 │   └── processed/                        # Cleaned data and reports
 │       ├── suicide_cleaned.csv           # Cleaned dataset
-│       └── suicide_cleaned_cleaning_report.md
+│       └── suicide_cleaned_cleaning_report.md (Generated on run)
 │
 ├── src/
 │   ├── data_processing/
@@ -75,19 +75,12 @@ DV_Project/
 │   ├── 1_💰_Economic_Factors.py          # Economic analysis
 │   └── 2_📦_Distribution_Analysis.py     # Distribution & outliers
 │
-├── docs/
-│   ├── Analytical_Questions.md           # Research questions addressed
-│   ├── Ethical_Considerations.md         # Ethics and accessibility
-│   └── Project_Report.md                 # Comprehensive project report
-│
 ├── .streamlit/
 │   └── config.toml                       # Streamlit configuration
 │
 ├── Home.py                               # Main dashboard entry point
 ├── requirements.txt                      # Python dependencies
-├── README.md                             # This file
-└── task.md                               # Project task tracking
-
+└── README.md                             # This file
 ```
 
 ---
@@ -135,8 +128,7 @@ This will:
 #### 4. Launch the Dashboard
 ```bash
 # Start the Streamlit server
-
-
+streamlit run Home.py
 ```
 
 The dashboard will open in your browser at `http://localhost:8501`
@@ -166,7 +158,7 @@ Common sources for suicide datasets:
 
 ## 🎯 Analytical Questions Addressed
 
-This project answers the following key research questions:
+This project answers the following key research questions through its interactive visualizations:
 
 ### Temporal Analysis
 1. How have global suicide rates changed over time (1985-2016)?
@@ -192,8 +184,6 @@ This project answers the following key research questions:
 13. How do economic factors interact with demographics?
 14. What combinations of factors show highest risk?
 15. Which patterns are sustained vs. temporal?
-
-See [`docs/Analytical_Questions.md`](docs/Analytical_Questions.md) for detailed answers.
 
 ---
 
@@ -233,8 +223,6 @@ See [`docs/Analytical_Questions.md`](docs/Analytical_Questions.md) for detailed 
 - ✅ **Limitations acknowledged**: Data gaps and biases documented
 - ✅ **Multiple perspectives**: Various demographic and geographic views
 - ✅ **Reproducible methods**: Complete code and documentation provided
-
-See [`docs/Ethical_Considerations.md`](docs/Ethical_Considerations.md) for full details.
 
 ---
 
@@ -300,8 +288,7 @@ The cleaning pipeline (`src/data_processing/cleaner.py`) performs:
    - GDP/HDI categories
 
 ### Documentation
-Every step generates before/after metrics saved in:
-`data/processed/suicide_cleaned_cleaning_report.md`
+Every step generates metrics which are logged during execution.
 
 ---
 
@@ -318,25 +305,6 @@ Every step generates before/after metrics saved in:
 
 ---
 
-## 📝 Project Requirements Met
-
-✅ **Dataset**: 8 attributes (exceeds minimum 5)
-✅ **Structured data**: CSV format
-✅ **Clear context**: Global suicide trends analysis
-✅ **Analytical objective**: Defined 15 research questions
-✅ **Data wrangling**: Comprehensive cleaning with documentation
-✅ **Missing values**: Multiple strategies implemented
-✅ **Outlier handling**: IQR method with justification
-✅ **Standardization**: Categories normalized
-✅ **Before/after documentation**: Complete cleaning report
-✅ **Multiple visualizations**: 7+ chart types
-✅ **Interactive visualization**: All Plotly charts interactive
-✅ **Dashboard**: Multi-page Streamlit app
-✅ **Ethical considerations**: Documented and implemented
-✅ **Accessibility**: Colorblind-friendly, clear labels
-
----
-
 ## 🎓 Academic Use
 
 This project is designed for academic demonstration of:
@@ -350,19 +318,9 @@ This project is designed for academic demonstration of:
 1. **Start with Home page**: Show overall metrics and filters
 2. **Demonstrate interactivity**: Change filters, show real-time updates
 3. **Highlight accessibility**: Point out color choices, labels
-4. **Show data cleaning**: Display the cleaning report
-5. **Discuss ethics**: Reference ethical considerations document
-6. **Answer questions**: Use analytical questions as guide
-
----
-
-## 📚 Documentation Files
-
-- **README.md** (this file): Complete project overview
-- **docs/Analytical_Questions.md**: Questions and answers
-- **docs/Ethical_Considerations.md**: Ethics and accessibility
-- **docs/Project_Report.md**: Comprehensive project report
-- **data/processed/..._cleaning_report.md**: Data cleaning log
+4. **Show data cleaning**: Explain the pipeline (referencing the cleaner code)
+5. **Discuss ethics**: Reference the ethical considerations section
+6. **Answer questions**: Use the analytical questions framework
 
 ---
 

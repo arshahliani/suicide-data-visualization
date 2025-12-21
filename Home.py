@@ -20,6 +20,7 @@ from utils.enterprise_ui import (
     create_footer,
     create_section_divider,
     get_plotly_theme,
+    render_scrollable_chart,
     ACCENT_COLORS,
     CHART_COLORS
 )
@@ -121,8 +122,8 @@ with col1:
 with col2:
     st.markdown(create_kpi_card(
         label="Average Rate",
-        value=format_rate(kpis['avg_rate']),
-        delta=f"{kpis['year_min']}-{kpis['year_max']}",
+        value=f"{kpis['avg_rate']:.1f}",
+        delta=f"per 100k ({kpis['year_min']}-{kpis['year_max']})",
         icon="📈"
     ), unsafe_allow_html=True)
 
@@ -175,7 +176,7 @@ with tab1:
     fig_trend.update_layout(**get_plotly_theme()['layout'])
     fig_trend.update_layout(height=400)
     
-    st.plotly_chart(fig_trend, use_container_width=True)
+    render_scrollable_chart(fig_trend, height=400, chart_width=2000)
     
     # Gender breakdown
     st.markdown("### Gender Breakdown Over Time")
@@ -200,7 +201,7 @@ with tab1:
     fig_gender.update_layout(**get_plotly_theme()['layout'])
     fig_gender.update_layout(height=400)
     
-    st.plotly_chart(fig_gender, use_container_width=True)
+    render_scrollable_chart(fig_gender, height=400, chart_width=2000)
 
 with tab2:
     st.markdown("### Geographic Analysis")
@@ -228,7 +229,7 @@ with tab2:
     fig_top10.update_layout(**get_plotly_theme()['layout'])
     fig_top10.update_layout(height=400, showlegend=False)
     
-    st.plotly_chart(fig_top10, use_container_width=True)
+    render_scrollable_chart(fig_top10, height=400, chart_width=2000)
     
     # Map
     st.markdown("### Global Distribution")
@@ -247,7 +248,7 @@ with tab2:
     fig_map.update_layout(**get_plotly_theme()['layout'])
     fig_map.update_layout(height=500)
     
-    st.plotly_chart(fig_map, use_container_width=True)
+    render_scrollable_chart(fig_map, height=500, chart_width=2200)
 
 with tab3:
     st.markdown("### Age Group Analysis")
@@ -268,7 +269,7 @@ with tab3:
     fig_age.update_layout(**get_plotly_theme()['layout'])
     fig_age.update_layout(height=400, showlegend=False)
     
-    st.plotly_chart(fig_age, use_container_width=True)
+    render_scrollable_chart(fig_age, height=400, chart_width=2000)
     
     # Age-Gender Heatmap
     st.markdown("### Age-Gender Distribution")
@@ -298,7 +299,7 @@ with tab3:
         height=450
     )
     
-    st.plotly_chart(fig_heatmap, use_container_width=True)
+    render_scrollable_chart(fig_heatmap, height=450, chart_width=2000)
 
 with tab4:
     st.markdown("### Key Insights")
@@ -352,30 +353,28 @@ st.markdown("---")
 # Content Warning at Bottom
 st.markdown("""
 <div style='
-    background: #FFF3CD;
-    border-left: 4px solid #F59E0B;
+    margin: 32px 0;
     padding: 24px;
+    background-color: #f0f9ff;
+    border: 2px solid #bae6fd;
     border-radius: 12px;
-    margin: 32px 0 24px 0;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+    font-size: 15px;
+    color: #0369a1;
+    box-shadow: 0 4px 6px rgba(14, 165, 233, 0.1);
 '>
-    <h3 style='margin: 0 0 16px 0; color: #92400e; font-size: 20px; font-weight: 700;'>⚠️ Content Warning & Crisis Resources</h3>
-    <p style='margin: 0 0 12px 0; font-size: 16px; line-height: 1.6; color: #78350f;'>
-        This dashboard contains sensitive data about suicide. If you or someone you know is struggling with suicidal thoughts, 
-        please reach out for help immediately. You are not alone, and support is available 24/7.
-    </p>
-    <div style='background: white; padding: 16px; border-radius: 8px; margin-top: 16px;'>
-        <p style='margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: #0f172a;'>🆘 Crisis Resources:</p>
-        <ul style='margin: 0; padding-left: 24px; font-size: 15px; line-height: 1.8; color: #334155;'>
-            <li><strong>National Suicide Prevention Lifeline (US):</strong> <strong style='color: #dc2626; font-size: 17px;'>988</strong></li>
-            <li><strong>International:</strong> <a href='https://findahelpline.com' target='_blank' style='color: #0e7490; font-weight: 600;'>findahelpline.com</a></li>
-            <li><strong>Crisis Text Line:</strong> Text <strong>HOME</strong> to <strong>741741</strong></li>
-            <li><strong>International Association for Suicide Prevention:</strong> <a href='https://www.iasp.info/resources/Crisis_Centres/' target='_blank' style='color: #0e7490; font-weight: 600;'>Crisis Centers Directory</a></li>
-        </ul>
+    <h4 style='margin: 0 0 12px 0; color: #0284c7; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;'>🆘 Help</h4>
+    <p style='margin: 0 0 16px 0; font-weight: 600; font-size: 16px;'>If you are facing any mental issues and thinking for suicide etc</p>
+    <div style='background: white; padding: 16px; border-radius: 8px;'>
+        <div style='margin-bottom: 8px;'>
+            <strong>Crisis Resources:</strong> 
+            <a href='https://findahelpline.com' target='_blank' style='color: #0284c7; font-weight: 700; text-decoration: underline;'>findahelpline.com</a>
+        </div>
+        <div>
+            <strong>Psychiatric Contacts:</strong><br>
+            ABdul Rehman | email: <a href='mailto:arehman.bscse23seecs@seecs.edu.pk' style='color: #475569; font-weight: 600;'>arehman.bscse23seecs@seecs.edu.pk</a><br>
+            Abdul Manan | email: <a href='mailto:amanan.bscs23seecs@seecs.edu.pk' style='color: #475569; font-weight: 600;'>amanan.bscs23seecs@seecs.edu.pk</a>
+        </div>
     </div>
-    <p style='margin: 16px 0 0 0; font-size: 14px; line-height: 1.6; color: #78350f; font-style: italic;'>
-        💚 Remember: Suicide is preventable. Recovery is possible. Help is available.
-    </p>
 </div>
 """, unsafe_allow_html=True)
 

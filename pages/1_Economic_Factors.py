@@ -21,7 +21,8 @@ from utils.enterprise_ui import (
     create_footer,
     create_sidebar_logo,
     create_section_divider,
-    get_plotly_theme
+    get_plotly_theme,
+    render_scrollable_chart
 )
 
 
@@ -99,7 +100,7 @@ if gdp_col:
         )
         
         fig_gdp.update_layout(height=500, template='plotly_white')
-        st.plotly_chart(fig_gdp, use_container_width=True)
+        render_scrollable_chart(fig_gdp, height=500, chart_width=2200)
     
     with col2:
         # Correlation calculation
@@ -160,7 +161,7 @@ if gdp_col:
             template='plotly_white'
         )
         
-        st.plotly_chart(fig_gdp_cat, use_container_width=True)
+        render_scrollable_chart(fig_gdp_cat, height=400, chart_width=2000)
 
 else:
     st.warning("⚠️ GDP data not available in the dataset")
@@ -192,13 +193,16 @@ if hdi_col:
     )
     
     fig_hdi.update_layout(height=500, template='plotly_white')
-    st.plotly_chart(fig_hdi, use_container_width=True)
+    render_scrollable_chart(fig_hdi, height=500, chart_width=2200)
     
     # HDI Categories
     if 'hdi_category' in df_hdi.columns:
         st.markdown("### HDI Category Analysis")
         
-        hdi_comparison = df_hdi.groupby('hdi_category')['suicide_rate'].mean().reset_index().sort_values('suicide_rate')
+        hdi_comparison = df_hdi.groupby('hdi_category')['suicide_rate'].mean().reset_index()
+        
+        # Logical order for HDI categories
+        hdi_order = ['Low', 'Medium', 'High', 'Very High']
         
         fig_hdi_bar = px.bar(
             hdi_comparison,
@@ -208,13 +212,14 @@ if hdi_col:
             labels={'suicide_rate': 'Rate per 100K', 'hdi_category': 'HDI Category'},
             color='suicide_rate',
             color_continuous_scale='Reds',
-            text='suicide_rate'
+            text='suicide_rate',
+            category_orders={'hdi_category': hdi_order}
         )
         
         fig_hdi_bar.update_traces(texttemplate='%{text:.1f}', textposition='outside')
         fig_hdi_bar.update_layout(height=400, template='plotly_white')
         
-        st.plotly_chart(fig_hdi_bar, use_container_width=True)
+        render_scrollable_chart(fig_hdi_bar, height=400, chart_width=2000)
         
         st.info("""
         📘 **HDI Categories** (UN Classification):
@@ -271,7 +276,7 @@ fig_corr.update_layout(
     template='plotly_white'
 )
 
-st.plotly_chart(fig_corr, use_container_width=True)
+render_scrollable_chart(fig_corr, height=600, chart_width=2000)
 
 # Interpretation guide
 with st.expander("📖 How to Read Correlation Matrix"):
@@ -342,7 +347,7 @@ if gdp_col and len(df_gdp) > 0:
         template='plotly_white'
     )
     
-    st.plotly_chart(fig_paradox, use_container_width=True)
+    render_scrollable_chart(fig_paradox, height=500, chart_width=2200)
 
 st.markdown("---")
 
@@ -352,38 +357,35 @@ st.markdown("---")
 
 st.markdown("## 💡 Key Takeaways")
 
-st.success("""
-### Economic Factors & Suicide: What We Learned
+col_t1, col_t2 = st.columns(2)
 
-1. **Complex Relationship**: The relationship between wealth and suicide is nuanced, not linear
+with col_t1:
+    st.markdown("""
+    <div style='background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); margin-bottom: 20px;'>
+        <h4 style='color: white; margin: 0 0 16px 0; font-size: 18px;'>📊 Economic Factors & Suicide</h4>
+        <ul style='color: white; margin: 0; padding-left: 20px; font-size: 14px; line-height: 2;'>
+            <li><strong>Complex Relationship:</strong> Wealth & suicide link is nuanced, not linear</li>
+            <li><strong>Correlation ≠ Causation:</strong> Many confounding variables exist</li>
+            <li><strong>HDI Patterns:</strong> Both high & low development can be high-risk</li>
+            <li><strong>Context Matters:</strong> Culture, social & healthcare systems interact</li>
+            <li><strong>Policy Need:</strong> Mental health infrastructure is critical</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
 
-2. **Correlation ≠ Causation**: Economic factors correlate with suicide rates, but many confounding variables exist
-
-3. **HDI Insights**: Development level shows interesting patterns - both extremes can be high-risk
-
-4. **Context Matters**: Economic factors interact with cultural, social, and healthcare systems
-
-5. **Policy Implication**: Economic development alone is insufficient - mental health infrastructure is critical
-
-**📊 Bottom Line**: While economic factors play a role, suicide prevention requires comprehensive approaches 
-addressing mental health, social support, and cultural factors alongside economic development.
-""")
-
-st.markdown("---")
-
-# Important disclaimer
-st.warning("""
-⚠️ **Important Notes**:
-
-- **Correlation does not imply causation**
-- Many factors beyond economics influence suicide rates
-- Cultural, social, and healthcare factors play crucial roles
-- Data quality varies significantly between countries
-- Missing data and reporting biases may affect conclusions
-
-These visualizations show **associations**, not **causes**. Comprehensive research considering multiple factors 
-is necessary to understand the complex determinants of suicide.
-""")
+with col_t2:
+    st.markdown("""
+    <div style='background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); margin-bottom: 20px;'>
+        <h4 style='color: white; margin: 0 0 16px 0; font-size: 18px;'>⚠️ Important Notes</h4>
+        <ul style='color: white; margin: 0; padding-left: 20px; font-size: 14px; line-height: 2;'>
+            <li><strong>Associations not causes:</strong> Shows correlations only</li>
+            <li><strong>Cultural factors:</strong> Play crucial roles in outcomes</li>
+            <li><strong>Data quality:</strong> Varies significantly between countries</li>
+            <li><strong>Reporting biases:</strong> Missing data may affect conclusions</li>
+            <li><strong>Comprehensive research:</strong> Multiple factors needed</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
 
 # Footer
 create_footer()

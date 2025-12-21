@@ -20,7 +20,8 @@ from utils.enterprise_ui import (
     create_footer,
     create_sidebar_logo,
     create_section_divider,
-    get_plotly_theme
+    get_plotly_theme,
+    render_scrollable_chart
 )
 
 
@@ -60,38 +61,25 @@ st.markdown("---")
 # EXECUTIVE SUMMARY
 #=====================================
 
+# =====================================
+# EXECUTIVE SUMMARY
+#=====================================
+
 st.markdown("## 📋 Executive Summary")
 
-st.markdown(f"""
-This comprehensive analysis examined suicide data from **{kpis['countries_count']} countries** 
-spanning **{kpis['year_max'] - kpis['year_min'] + 1} years** ({kpis['year_min']}-{kpis['year_max']}), 
-covering **{format_number(kpis['total_suicides'])} suicide deaths** globally.
+col_sum1, col_sum2, col_sum3, col_sum4 = st.columns(4)
 
-### What is Happening?
+with col_sum1:
+    create_kpi_card("Global Trend", f"{kpis['trend_direction'].title()}", f"{abs(kpis['trend_change_pct']):.1f}%", icon="📈")
 
-- 🌍 **Global Trend**: Suicide rates are **{kpis['trend_direction']}** by **{abs(kpis['trend_change_pct']):.1f}%**
-- ⚧ **Gender Disparity**: Males are **{kpis['male_female_ratio']:.1f}x** more likely to die by suicide
-- 👥 **Age Factor**: **{kpis['highest_risk_age']}** age group shows highest risk
-- 🌏 **Geographic Variation**: Rates vary dramatically by country (up to 20x difference)
+with col_sum2:
+    create_kpi_card("Gender Gap", f"{kpis['male_female_ratio']:.1f}x", "Male Risk", icon="⚧")
 
-### Why is it Happening?
+with col_sum3:
+    create_kpi_card("High Risk Age", f"{kpis['highest_risk_age']}", "Years", icon="👴")
 
-Multiple interconnected factors influence suicide rates:
-
-1. **Socioeconomic Factors**: Economic crises, unemployment, poverty
-2. **Mental Health**: Depression, anxiety, substance abuse
-3. **Cultural Factors**: Stigma, help-seeking behavior, social support
-4. **Gender Norms**: Different coping mechanisms, access to lethal means
-5. **Healthcare Access**: Availability and quality of mental health services
-
-### So What? (Implications)
-
-- 🎯 **Prevention**: Focus resources on high-risk groups
-- 💰 **Investment**: Increase mental health funding
-- 🗣️ **Awareness**: Reduce stigma through education
-- 📊 **Monitoring**: Continue data collection and analysis
-- 🤝 **Collaboration**: International knowledge sharing
-""")
+with col_sum4:
+    create_kpi_card("Scope", f"{format_number(kpis['total_suicides'])}", "Lives Lost", icon="🕊️")
 
 st.markdown("---")
 
@@ -99,38 +87,26 @@ st.markdown("---")
 # TOP INSIGHTS
 # =====================================
 
-st.markdown("## 💡 Top 10 Insights")
+st.markdown("## 💡 Key Insights")
 
-col1, col2 = st.columns(2)
+col_ins1, col_ins2 = st.columns(2)
 
-with col1:
-    st.markdown("""
-    ### 🔍 Global Patterns
-    
-    1. **Male Vulnerability**: Across all countries, males consistently show 2-4x higher rates
-    
-    2. **Age Correlation**: Risk generally increases with age, peaking in elderly populations
-    
-    3. **Economic Paradox**: Both very poor AND very wealthy nations show high rates
-    
-    4. **Regional Clustering**: Eastern Europe and some Asian countries show consistently high rates
-    
-    5. **Temporal Stability**: Despite variations, global rates have remained relatively stable
+with col_ins1:
+    st.info("""
+    ### 🌍 Global Patterns
+    - **Male Vulnerability**: Males consistently 2-4x higher rates everywhere.
+    - **Age Correlation**: Risk increases with age; elderly are most vulnerable.
+    - **Economic Paradox**: High rates found in both wealthy and poor nations.
+    - **Regional Clusters**: Eastern Europe/Asia show distinct high-rate clusters.
     """)
 
-with col2:
-    st.markdown("""
-    ### 🎯 Specific Findings
-    
-    6. **Young Males**: The 15-24 male demographic shows alarming trends in several countries
-    
-    7. **Elderly Crisis**: 75+ age group has highest average rates globally
-    
-    8. **Gender Gap Widening**: The male/female disparity is increasing in some regions
-    
-    9. **Underreporting**: Actual numbers likely higher due to stigma and classification issues
-    
-    10. **Prevention Works**: Countries with strong mental health systems show lower rates
+with col_ins2:
+    st.success("""
+    ### 🎯 Critical Findings
+    - **Young Males**: Rising trends in 15-24 male demographic.
+    - **Stability**: Global rates relatively stable despite regional shifts.
+    - **Data Gap**: Likely underreporting due to stigma/criminalization.
+    - **Hope**: Countries with mental health investment show lower rates.
     """)
 
 st.markdown("---")
@@ -183,7 +159,7 @@ if all(col in df.columns for col in ['suicide_rate', 'year', 'population']):
             template='plotly_white'
         )
         
-        st.plotly_chart(fig_corr, use_container_width=True)
+        render_scrollable_chart(fig_corr, height=600, chart_width=2000)
         
         st.warning("""
         ⚠️ **Important**: Correlation does NOT imply causation! These relationships may be driven by 
@@ -198,198 +174,129 @@ st.markdown("---")
 
 st.markdown("## 🎯 Recommendations")
 
-tab_pol, tab_res, tab_ind = st.tabs(["🏛️ Policy", "🔬 Research", "👤 Individual"])
+# Policy Recommendations
+st.markdown("### 🏛️ Policy Recommendations")
 
-with tab_pol:
-    st.markdown("""
-    ### Policy Recommendations
-    
-    #### Immediate Actions (0-1 year)
-    
-    1. **🚨 Crisis Hotlines**
-       - Establish or enhance 24/7 suicide prevention hotlines
-       - Ensure multi-lingual support
-       - Promote heavily through media campaigns
-    
-    2. **📊 Data Collection**
-       - Improve suicide data surveillance systems
-       - Standardize reporting across regions
-       - Include demographic details for targeted interventions
-    
-    3. **🎓 Training Programs**
-       - Train healthcare workers in suicide risk assessment
-       - Educate teachers and community leaders
-       - First responder mental health training
-    
-    #### Medium-term (1-3 years)
-    
-    4. **💰 Funding Increase**
-       - Allocate minimum 5% of health budget to mental health
-       - Fund community-based prevention programs
-       - Subsidize mental health services
-    
-    5. **🏥 Infrastructure**
-       - Build mental health clinics in underserved areas
-       - Integrate mental health into primary care
-       - Establish peer support networks
-    
-    6. **📱 Technology**
-       - Develop crisis intervention apps
-       - Online counseling platforms
-       - AI-powered early warning systems
-    
-    #### Long-term (3+ years)
-    
-    7. **🎯 Targeted Programs**
-       - Elderly suicide prevention (highest risk group)
-       - Male mental health initiatives
-       - Youth resilience building
-    
-    8. **🗣️ Cultural Change**
-       - De-stigmatize mental illness through education
-       - Promote help-seeking behavior
-       - Challenge harmful gender norms
-    
-    9. **🌍 International Collaboration**
-       - Share best practices globally
-       - Coordinate research efforts
-       - Support low-resource countries
-    """)
+col_p1, col_p2, col_p3 = st.columns(3)
 
-with tab_res:
+with col_p1:
     st.markdown("""
-    ### Research Priorities
-    
-    #### Critical Research Questions
-    
-    1. **Why do males have higher rates?**
-       - Biological factors?
-       - Socialization and gender norms?
-       - Access to lethal means?
-       - Help-seeking behavior differences?
-    
-    2. **What interventions work best?**
-       - Cost-effectiveness analysis
-       - Long-term impact studies
-       - Cultural adaptation requirements
-    
-    3. **How can we predict risk?**
-       - Machine learning models
-       - Biomarkers identification
-       - Social media analysis (ethically)
-    
-    #### Recommended Studies
-    
-    - **Longitudinal**: Track cohorts across decades
-    - **Qualitative**: Interview survivors and families
-    - **Intervention**: Randomized controlled trials
-    - **Economic**: Cost of suicide vs. prevention investment
-    - **Cross-cultural**: What can high-rate countries learn from low-rate ones?
-    """)
+    <div style='background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2); margin-bottom: 20px;'>
+        <h4 style='color: white; margin: 0 0 12px 0; font-size: 16px;'>⚡ Immediate (0-1 year)</h4>
+        <ul style='color: white; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;'>
+            <li><strong>24/7 Crisis Hotlines</strong> with multi-lingual support</li>
+            <li><strong>Data Systems</strong> for better surveillance</li>
+            <li><strong>Training</strong> for healthcare workers & teachers</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
 
-with tab_ind:
+with col_p2:
     st.markdown("""
-    ### What Can Individuals Do?
-    
-    #### If You're Struggling
-    
-    🆘 **Immediate Help**:
-    - Call suicide prevention hotline: **988** (US)
-    - Text HOME to **741741**
-    - Go to nearest emergency room
-    - Call trusted friend or family member
-    
-    📞 **Ongoing Support**:
-    - See a mental health professional
-    - Join support groups
-    - Practice self-care
-    - Build support network
-    
-    #### If Someone You Know is Struggling
-    
-    1. **ASK**: "Are you thinking about suicide?" (It won't give them the idea)
-    2. **LISTEN**: Without judgment, let them talk
-    3. **STAY**: Don't leave them alone if at risk
-    4. **HELP**: Connect them to resources
-    5. **FOLLOW UP**: Check in regularly
-    
-    #### For Everyone
-    
-    - **Learn** warning signs
-    - **Reduce** stigma through conversations
-    - **Support** mental health initiatives
-    - **Advocate** for better mental health services
-    - **Take care** of your own mental health
-    """)
+    <div style='background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2); margin-bottom: 20px;'>
+        <h4 style='color: white; margin: 0 0 12px 0; font-size: 16px;'>⏳ Medium-term (1-3 years)</h4>
+        <ul style='color: white; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;'>
+            <li><strong>5% Health Budget</strong> to mental health</li>
+            <li><strong>Mental Health Clinics</strong> in underserved areas</li>
+            <li><strong>Crisis Apps</strong> & online counseling platforms</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_p3:
+    st.markdown("""
+    <div style='background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); margin-bottom: 20px;'>
+        <h4 style='color: white; margin: 0 0 12px 0; font-size: 16px;'>🎯 Long-term (3+ years)</h4>
+        <ul style='color: white; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;'>
+            <li><strong>Target High-Risk</strong> groups (elderly, males)</li>
+            <li><strong>De-stigmatize</strong> mental health issues</li>
+            <li><strong>Global Collaboration</strong> on best practices</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+# Research Priorities
+st.markdown("### 🔬 Research Priorities")
+
+col_r1, col_r2 = st.columns(2)
+
+with col_r1:
+    st.markdown("""
+    <div style='background: #fff7ed; padding: 20px; border-radius: 12px; border-left: 4px solid #ea580c; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.1); margin-bottom: 20px;'>
+        <h4 style='color: #9a3412; margin: 0 0 12px 0; font-size: 16px;'>🔍 Critical Questions</h4>
+        <ul style='color: #7c2d12; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;'>
+            <li><strong>Why do males have 3-4x higher rates?</strong> Gender norms, help-seeking behavior</li>
+            <li><strong>What interventions work best?</strong> Cost-effectiveness & cultural adaptation</li>
+            <li><strong>How to predict risk?</strong> ML models, biomarkers, social patterns</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_r2:
+    st.markdown("""
+    <div style='background: #fef3c7; padding: 20px; border-radius: 12px; border-left: 4px solid #f59e0b; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1); margin-bottom: 20px;'>
+        <h4 style='color: #92400e; margin: 0 0 12px 0; font-size: 16px;'>📊 Recommended Studies</h4>
+        <ul style='color: #78350f; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;'>
+            <li><strong>Longitudinal:</strong> Track cohorts across decades</li>
+            <li><strong>Intervention:</strong> Randomized controlled trials</li>
+            <li><strong>Cross-cultural:</strong> Learn from low-rate countries</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+# Individual Actions
+st.markdown("### 👤 Individual Actions")
+
+col_i1, col_i2 = st.columns(2)
+
+with col_i1:
+    st.markdown("""
+    <div style='background: #fef2f2; padding: 20px; border-radius: 12px; border-left: 4px solid #dc2626; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1); margin-bottom: 20px; min-height: 180px;'>
+        <h4 style='color: #991b1b; margin: 0 0 12px 0; font-size: 16px;'>🆘 If You're Struggling</h4>
+        <p style='color: #7f1d1d; margin: 0 0 8px 0; font-size: 14px; line-height: 1.6;'>
+            <strong>Immediate:</strong> Call <strong style='font-size: 16px;'>988</strong> (US) or go to ER<br>
+            <strong>Ongoing:</strong> See mental health professional, join support groups<br>
+            <strong>Remember:</strong> You're not alone. Recovery is possible.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_i2:
+    st.markdown("""
+    <div style='background: #dbeafe; padding: 20px; border-radius: 12px; border-left: 4px solid #2563eb; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1); margin-bottom: 20px; min-height: 180px;'>
+        <h4 style='color: #1e40af; margin: 0 0 12px 0; font-size: 16px;'>🤝 Helping Someone</h4>
+        <p style='color: #1e3a8a; margin: 0 0 8px 0; font-size: 14px; line-height: 1.6;'>
+            <strong>Ask</strong> directly • <strong>Listen</strong> without judgment<br>
+            <strong>Stay</strong> with them • <strong>Help</strong> connect to resources<br>
+            <strong>Follow up</strong> regularly to show you care
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 st.markdown("---")
 
 # =====================================
-# LIMITATIONS
-# =====================================
-
-st.markdown("## ⚠️ Study Limitations")
-
-st.warning("""
-### Important Limitations to Consider
-
-1. **Data Quality**: Different countries have different reporting standards and capabilities
-
-2. **Underreporting**: Stigma and misclassification lead to underestimated numbers
-
-3. **Temporal Lag**: Data ends in 2016, missing recent trends (COVID-19 impact, etc.)
-
-4. **Causality**: This is observational data - we can identify correlations but not prove causation
-
-5. **Missing Factors**: Many important variables not captured (mental illness rates, treatment access, cultural factors)
-
-6. **Aggregation**: Country-level data masks within-country geographic and demographic variation
-
-7. **Definition Variation**: What constitutes "suicide" may be classified differently across cultures
-""")
-
 st.markdown("---")
 
-# =====================================
-# CONCLUSION
-# =====================================
-
-st.markdown("## 🎓 Conclusion")
-
-st.success(f"""
-### Final Thoughts
-
-This analysis of **{format_number(kpis['total_suicides'])} suicides** across **{kpis['countries_count']} countries** 
-reveals both the scale of the global suicide crisis and opportunities for intervention.
-
-**Key Takeaway**: Suicide is preventable. With adequate investment in mental health infrastructure, 
-de-stigmatization efforts, and evidence-based interventions, we can reduce these tragic deaths.
-
-**Call to Action**:
-- 🏛️ **Policymakers**: Prioritize mental health funding
-- 🔬 **Researchers**: Continue investigating effective interventions
-- 🏥 **Healthcare**: Integrate mental health into all care
-- 👥 **Society**: Challenge stigma and support those who struggle
-- 💚 **Individuals**: Take care of your mental health and check on others
-
-Every data point in this dashboard represents a human life. Let's honor their memory by working to prevent future tragedies.
-""")
-
-st.markdown("---")
-
-# Crisis resources
+# Final Thoughts & Resources
 st.markdown("""
-<div style='background-color: #FFE5E5; padding: 20px; border-radius: 10px; border-left: 5px solid #D55E00;'>
-    <h3 style='color: #D55E00; margin-top: 0;'>🆘 Crisis Resources</h3>
-    <p><strong>If you or someone you know is in crisis, please seek help immediately:</strong></p>
-    <ul>
-        <li><strong>United States</strong>: 988 (Suicide & Crisis Lifeline)</li>
-        <li><strong>International</strong>: <a href='https://findahelpline.com' target='_blank'>findahelpline.com</a></li>
-        <li><strong>Crisis Text Line</strong>: Text HOME to 741741</li>
-        <li><strong>Trevor Project (LGBTQ Youth)</strong>: 1-866-488-7386</li>
-        <li><strong>Veterans Crisis Line</strong>: 1-800-273-8255 (Press 1)</li>
-    </ul>
-    <p><strong>You are not alone. Help is available. Recovery is possible.</strong></p>
+<div style='background-color: #f8fafc; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;'>
+    <h3 style='margin-top: 0; color: #0f172a;'>🎓 Final Thoughts & Limitations</h3>
+    <p style='color: #475569; margin-bottom: 24px;'>
+        This analysis reveals critical global patterns but is limited by data quality variations, potential underreporting due to stigma, 
+        and the lack of recent post-2016 data. However, the findings consistently point to the urgent need for targeted mental health 
+        investments and de-stigmatization efforts.
+    </p>
+    
+    <div style='background-color: #f0f9ff; padding: 16px; border-radius: 8px; border-left: 4px solid #0284c7;'>
+        <strong style='color: #0369a1; display: block; margin-bottom: 8px;'>🆘 Help & Crisis Resources</strong>
+        <span style='color: #075985;'>
+            If you or someone you know is struggling, help is available. 
+            International: <a href='https://findahelpline.com' target='_blank' style='color: #0284c7; font-weight: 700;'>findahelpline.com</a> | 
+            US: <strong>988</strong> | 
+            Crisis Text Line: Text HOME to <strong>741741</strong>
+        </span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 

@@ -20,7 +20,8 @@ from utils.enterprise_ui import (
     create_footer,
     create_sidebar_logo,
     create_section_divider,
-    get_plotly_theme
+    get_plotly_theme,
+    render_scrollable_chart
 )
 
 
@@ -136,7 +137,7 @@ fig_regional.update_layout(
     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
 )
 
-st.plotly_chart(fig_regional, use_container_width=True)
+render_scrollable_chart(fig_regional, height=500, chart_width=2400)
 
 st.markdown("---")
 
@@ -171,7 +172,7 @@ fig_avg.update_layout(
     template='plotly_white'
 )
 
-st.plotly_chart(fig_avg, use_container_width=True)
+render_scrollable_chart(fig_avg, height=400, chart_width=2000)
 
 # Pakistan-specific analysis
 if show_pakistan:
@@ -212,7 +213,7 @@ if show_pakistan:
             hovermode='x'
         )
         
-        st.plotly_chart(fig_pak_trend, use_container_width=True)
+        render_scrollable_chart(fig_pak_trend, height=400, chart_width=2000)
         
         # Gender breakdown
         st.markdown("### Gender Breakdown")
@@ -234,7 +235,7 @@ if show_pakistan:
         )
         
         fig_pak_gender.update_layout(height=400, template='plotly_white')
-        st.plotly_chart(fig_pak_gender, use_container_width=True)
+        render_scrollable_chart(fig_pak_gender, height=400, chart_width=2000)
     
     with tab2:
         st.markdown("### Age Group Distribution")
@@ -252,7 +253,7 @@ if show_pakistan:
         )
         
         fig_pak_age.update_layout(height=400, template='plotly_white')
-        st.plotly_chart(fig_pak_age, use_container_width=True)
+        render_scrollable_chart(fig_pak_age, height=400, chart_width=2000)
         
         st.markdown("### Gender-Age Matrix")
         
@@ -279,7 +280,7 @@ if show_pakistan:
             template='plotly_white'
         )
         
-        st.plotly_chart(fig_pak_heatmap, use_container_width=True)
+        render_scrollable_chart(fig_pak_heatmap, height=400, chart_width=2000)
     
     with tab3:
         st.markdown("### 💡 Key Insights for Pakistan")

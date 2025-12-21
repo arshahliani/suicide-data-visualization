@@ -239,7 +239,7 @@ def inject_enterprise_css():
         font-family: {FONTS['heading']} !important;
         font-size: {FONT_SIZES['h1']} !important;
         font-weight: 800 !important;
-        color: {PRIMARY_COLORS['primary_900']} !important;
+        color: #0e7490;  /* Strong Teal */
         line-height: 1.2 !important;
         margin-bottom: {SPACING['md']} !important;
         letter-spacing: -0.5px;
@@ -249,7 +249,7 @@ def inject_enterprise_css():
         font-family: {FONTS['heading']} !important;
         font-size: {FONT_SIZES['h2']} !important;
         font-weight: 700 !important;
-        color: {PRIMARY_COLORS['primary_800']} !important;
+        color: #0e7490;  /* Strong Teal */
         margin-top: {SPACING['xl']} !important;
         margin-bottom: {SPACING['md']} !important;
     }}
@@ -258,7 +258,7 @@ def inject_enterprise_css():
         font-family: {FONTS['heading']} !important;
         font-size: {FONT_SIZES['h3']} !important;
         font-weight: 600 !important;
-        color: {PRIMARY_COLORS['primary_800']} !important;
+        color: #155e75;  /* Slightly darker Teal */
         margin-top: {SPACING['lg']} !important;
         margin-bottom: {SPACING['sm']} !important;
     }}
@@ -267,7 +267,7 @@ def inject_enterprise_css():
         font-family: {FONTS['heading']} !important;
         font-size: {FONT_SIZES['h4']} !important;
         font-weight: 600 !important;
-        color: {PRIMARY_COLORS['primary_700']} !important;
+        color: {PRIMARY_COLORS['primary_700']};
     }}
     
     /* ===================================================================
@@ -657,10 +657,11 @@ def create_page_header(title: str, subtitle: str = None, icon: str = "📊"):
             margin: 0 0 8px 0;
             font-size: 36px;
             font-weight: 800;
-            color: white;
+            color: #ffffff !important;
+            text-shadow: none !important;
             letter-spacing: -0.5px;
         '>{title}</h1>
-        {f"<p style='margin: 0; font-size: 16px; color: rgba(255, 255, 255, 0.9); font-weight: 500;'>{subtitle}</p>" if subtitle else ""}
+        {f"<p style='margin: 0; font-size: 16px; color: #ffffff; opacity: 1.0; font-weight: 500;'>{subtitle}</p>" if subtitle else ""}
     </div>
     """
     
@@ -686,6 +687,7 @@ def create_kpi_card(label: str, value: str, delta: str = None, delta_color: str 
         border-left: 4px solid {ACCENT_COLORS['accent_main']};
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         transition: all 0.3s ease;
+        min-height: 170px;
     '>
         <div style='display: flex; justify-content: space-between; align-items: flex-start;'>
             <div>
@@ -850,3 +852,99 @@ def get_plotly_theme():
             'hovermode': 'closest',
         }
     }
+
+
+# ============================================================================
+# SCROLLABLE CHART CONTAINER
+# ============================================================================
+
+def render_scrollable_chart(fig, height=500, chart_width=2000):
+    """
+    Render a Plotly chart in a horizontally scrollable container.
+    Forces chart to be wide enough to show ALL data, labels, legends, and scales clearly.
+    
+    Args:
+        fig: Plotly figure object
+        height: Chart height in pixels (default: 500)
+        chart_width: Fixed width of the chart in pixels (default: 2000px for full visibility)
+    """
+    import uuid
+    
+    # Generate unique ID for this chart container
+    chart_id = f"chart_{uuid.uuid4().hex[:8]}"
+    
+    # Update figure layout to use explicit width and proper margins
+    fig.update_layout(
+        width=chart_width,
+        height=height,
+        autosize=False,  # Prevent auto-resizing
+        margin=dict(r=150, l=100, t=80, b=80)  # Increase right margin for legends
+    )
+    
+    # Inject CSS for scrollable container
+    scroll_css = f"""
+    <style>
+    .scroll-chart-container-{chart_id} {{
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        width: 100% !important;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        background: white;
+        padding: 16px;
+        margin-bottom: 24px;
+        position: relative;
+    }}
+    
+    /* Ensure the plotly chart doesn't shrink */
+    .scroll-chart-container-{chart_id} .plotly {{
+        width: {chart_width}px !important;
+        min-width: {chart_width}px !important;
+    }}
+    
+    .scroll-chart-container-{chart_id} .js-plotly-plot {{
+        width: {chart_width}px !important;
+        min-width: {chart_width}px !important;
+    }}
+    
+    /* Custom scrollbar for chart containers */
+    .scroll-chart-container-{chart_id}::-webkit-scrollbar {{
+        height: 14px;
+    }}
+    
+    .scroll-chart-container-{chart_id}::-webkit-scrollbar-track {{
+        background: {PRIMARY_COLORS['primary_100']};
+        border-radius: 7px;
+        margin: 0 12px;
+    }}
+    
+    .scroll-chart-container-{chart_id}::-webkit-scrollbar-thumb {{
+        background: linear-gradient(90deg, {ACCENT_COLORS['accent_dark']}, {ACCENT_COLORS['accent_main']});
+        border-radius: 7px;
+        border: 3px solid {PRIMARY_COLORS['primary_100']};
+    }}
+    
+    .scroll-chart-container-{chart_id}::-webkit-scrollbar-thumb:hover {{
+        background: {ACCENT_COLORS['accent_dark']};
+        cursor: pointer;
+    }}
+    
+    /* Ensure inner content doesn't shrink */
+    .scroll-chart-container-{chart_id} > div {{
+        width: {chart_width}px !important;
+        min-width: {chart_width}px !important;
+        display: block !important;
+    }}
+    </style>
+    """
+    
+    st.markdown(scroll_css, unsafe_allow_html=True)
+    
+    # Create the scrollable container
+    st.markdown(f'<div class="scroll-chart-container-{chart_id}">', unsafe_allow_html=True)
+    
+    # Render the chart WITHOUT use_container_width to preserve the fixed width
+    st.plotly_chart(fig, use_container_width=False, config={'displayModeBar': True, 'displaylogo': False})
+    
+    # Close the container div
+    st.markdown('</div>', unsafe_allow_html=True)
